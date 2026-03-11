@@ -4,7 +4,7 @@
 <section class="card ingest-card ingest-card-refined">
   <div class="ingest-head">
     <h2>New Ingestion</h2>
-    <p class="muted">Create an ingestion run by URL/slug, schema, and mode.</p>
+    <p class="muted">Provide a Kaggle dataset, choose files, and start ingestion.</p>
   </div>
 
   <form id="ingestion-form">
@@ -14,40 +14,63 @@
         id="dataset_ref"
         name="dataset_ref"
         type="text"
-        placeholder="https://www.kaggle.com/datasets/owner/dataset or owner/dataset"
+        placeholder="owner/dataset or https://www.kaggle.com/datasets/owner/dataset"
         required
       />
     </div>
 
+    <div class="ingest-field ingest-field-full file-select-panel">
+      <div class="file-select-head">
+        <label>Files to Download</label>
+        <div class="file-select-actions">
+          <button class="ghost" type="button" id="load-dataset-files">Load Files</button>
+          <button class="ghost" type="button" id="select-all-files" disabled>Select All</button>
+          <button class="ghost" type="button" id="select-csv-files" disabled>CSV Only</button>
+        </div>
+      </div>
+      <p class="muted">Without selection, all files are downloaded.</p>
+      <p id="file-load-message" class="message"></p>
+      <div id="dataset-files-list" class="dataset-files-list">
+        <p class="muted">Load files to choose specific resources.</p>
+      </div>
+    </div>
+
     <div class="ingest-grid">
       <div class="ingest-field">
-        <label for="ingestion_mode">Ingestion Mode</label>
-        <select id="ingestion_mode" name="ingestion_mode" required>
-          <option value="sample" selected>Sample</option>
-          <option value="full">Full</option>
-        </select>
-      </div>
-      <div class="ingest-field">
-        <label for="target_schema">Target Schema (required)</label>
+        <label for="target_schema">Target Schema</label>
         <input
           id="target_schema"
           name="target_schema"
           type="text"
-          placeholder="auto from dataset name, e.g. brazilian_ecommerce"
+          placeholder="auto from dataset name"
           pattern="[a-z_][a-z0-9_]*"
           maxlength="63"
           required
         />
       </div>
+      <div class="ingest-field">
+        <span class="field-label">Ingestion Mode</span>
+        <input type="hidden" id="ingestion_mode" name="ingestion_mode" value="sample" />
+        <div class="mode-toggle" id="mode-toggle">
+          <span class="mode-toggle-label active" data-for="sample">Sample</span>
+          <div class="mode-toggle-track" data-state="sample" role="switch" tabindex="0">
+            <div class="mode-toggle-thumb"></div>
+          </div>
+          <span class="mode-toggle-label" data-for="full">Full</span>
+        </div>
+      </div>
     </div>
 
     <div id="sample-options" class="ingest-grid ingest-sample-panel">
       <div class="ingest-field">
-        <label for="sample_rows">Sample Rows Per File (required for Sample mode)</label>
+        <label for="sample_rows">Sample Rows Per File</label>
         <input id="sample_rows" name="sample_rows" type="number" value="1000" min="10" max="100000" required />
+        <p class="muted field-hint">
+          Applies to each selected CSV file, not dataset-total rows.
+        </p>
       </div>
       <div class="ingest-field">
-        <label for="sample_seed">Sample Seed</label>
+        <label for="sample_seed">Seed</label>
         <input id="sample_seed" name="sample_seed" type="number" value="42" />
       </div>
     </div>
@@ -58,7 +81,7 @@
     </div>
 
     <p class="muted ingest-help">
-      Schema is required and must be lowercase snake_case. It auto-fills from the Kaggle dataset name.
+      Schema must be lowercase snake_case (max 63 chars). Auto-fills from dataset name.
     </p>
   </form>
 </section>
@@ -69,21 +92,20 @@
       <h2>Ingestion Runs</h2>
       <p class="muted">Track run status and progress in real time.</p>
     </div>
-    <button class="ghost" data-action="refresh-runs">Refresh</button>
+    <div class="detail-main-actions">
+      <button class="ghost" data-action="refresh-runs">Refresh</button>
+      <button class="ghost danger" data-action="clear-runs">Clear Logs</button>
+    </div>
   </div>
   <div class="table-wrap">
     <table id="runs-table">
       <thead>
         <tr>
-          <th>ID</th>
-          <th>Source</th>
-          <th>Mode</th>
-          <th>Schema</th>
           <th>Dataset</th>
-          <th>Status</th>
+          <th>Schema</th>
+          <th>Mode</th>
           <th>Progress</th>
           <th>Created</th>
-          <th>Error</th>
         </tr>
       </thead>
       <tbody></tbody>

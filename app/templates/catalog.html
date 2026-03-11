@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <div class="card-title-row">
+    <h2>Database Tables</h2>
+    <div class="detail-main-actions">
+      <input id="db-preview-limit" type="number" min="1" max="200" value="20" />
+      <button class="ghost" id="refresh-catalog">Refresh</button>
+    </div>
+  </div>
+  <p id="catalog-message" class="message"></p>
+  <div id="catalog-grid" class="catalog-page-grid"></div>
+</section>
+
+<section class="card detail-card" id="preview-card" style="display:none">
+  <div class="card-title-row">
+    <h2 id="preview-title">Table Preview</h2>
+  </div>
+  <div id="db-preview-out" class="preview-out">
+    <p class="muted">Select a table above to inspect rows.</p>
+  </div>
+</section>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/catalog-page.js"></script>
+{% endblock %}

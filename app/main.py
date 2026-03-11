@@ -124,6 +124,23 @@ def explorer_page(request: Request) -> HTMLResponse:
     )
 
 
+@app.get("/catalog", response_class=HTMLResponse)
+def catalog_page(request: Request) -> HTMLResponse:
+    redirect = _redirect_if_storage_unconfigured()
+    if redirect:
+        return redirect
+
+    return templates.TemplateResponse(
+        "catalog.html",
+        _page_context(
+            request,
+            page_title="DB Catalog",
+            page_subtitle="Browse all database schemas, tables, and row data.",
+            active_page="catalog",
+        ),
+    )
+
+
 @app.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request) -> HTMLResponse:
     redirect = _redirect_if_storage_unconfigured()

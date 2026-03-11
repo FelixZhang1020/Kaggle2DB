@@ -7,6 +7,10 @@
     <button class="ghost" data-action="refresh-datasets">Refresh</button>
   </div>
   <p class="muted">Click any row to open dataset tables in Explorer.</p>
+  <p class="muted dataset-hint">
+    Dataset = one source slug. Schema = database namespace that may contain multiple datasets.
+  </p>
+  <p id="datasets-message" class="message"></p>
   <div class="table-wrap">
     <table id="datasets-table">
       <thead>
@@ -16,6 +20,9 @@
           <th>Schema</th>
           <th>Slug</th>
           <th>Title</th>
+          <th>Files</th>
+          <th>Rows (Total / Sampled)</th>
+          <th>Size</th>
           <th>Synced</th>
         </tr>
       </thead>

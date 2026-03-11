@@ -12,7 +12,7 @@ ENV_PATH = BASE_DIR / ".env"
 def _mask_key(value: str) -> str:
     if len(value) <= 8:
         return "*" * len(value)
-    return f"{value[:4]}...{value[-4:]}"
+    return f"{value[:4]}......{value[-4:]}"
 
 
 def get_kaggle_settings() -> dict:

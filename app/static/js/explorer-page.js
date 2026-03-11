@@ -15,7 +15,6 @@
     selectedDatasetId: null,
     datasetDetail: null,
     selectedFileId: null,
-    dbCatalog: null,
   };
 
   function queryDatasetId() {
@@ -62,33 +61,6 @@
     }
 
     return `Sample mode selected: ${sampleRatioText(total, sampled)} of rows loaded into the sample table.`;
-  }
-
-  function renderDbCatalog() {
-    const schemas = state.dbCatalog?.schemas || [];
-    if (!schemas.length) {
-      return '<p class="muted">DB catalog unavailable.</p>';
-    }
-
-    return schemas
-      .map(
-        (schema) => `<div class="catalog-schema">
-          <h5>${escapeHtml(schema.schema_name)}</h5>
-          <div class="catalog-table-list">
-            ${schema.tables
-              .map(
-                (table) => `<button class="catalog-table-btn" data-action="preview-db-table" data-schema="${escapeHtml(
-                  schema.schema_name
-                )}" data-table="${escapeHtml(table.table_name)}">
-                  <span>${escapeHtml(table.table_name)}</span>
-                  <span class="muted">~${numberFmt(table.row_estimate)} rows</span>
-                </button>`
-              )
-              .join('')}
-          </div>
-        </div>`
-      )
-      .join('');
   }
 
   function renderColumns(file, filterTerm) {
@@ -149,23 +121,22 @@
       .map(
         (file) => `<button class="file-nav-item ${file.id === state.selectedFileId ? 'active' : ''}" data-action="select-file" data-file-id="${
           file.id
-        }">
+        }" title="${escapeHtml(file.file_name)}">
           <div class="file-nav-title">${escapeHtml(file.file_name)}</div>
-          <div class="file-nav-meta">${escapeHtml(file.table_schema || dataset.sample_schema || 'sample')}.${escapeHtml(file.table_name || '')}</div>
-          <div class="file-nav-meta">rows ${numberFmt(file.total_rows)} / sampled ${numberFmt(file.sampled_rows)}</div>
-          <div class="file-nav-meta file-nav-meta-soft">coverage ${sampleRatioText(file.total_rows, file.sampled_rows)}</div>
+          <div class="file-nav-meta">${numberFmt(file.sampled_rows)} / ${numberFmt(file.total_rows)} rows &middot; ${sampleRatioText(file.total_rows, file.sampled_rows)}</div>
         </button>`
       )
       .join('');
 
+    const modeLabel = latestRun?.ingestion_mode === 'full'
+      ? 'full'
+      : `sample (${numberFmt(latestRun?.sample_rows_requested)} rows)`;
+
     detailContainer.innerHTML = `
       <div class="dataset-summary-grid">
         <div><span class="muted">Dataset</span><div class="value">${escapeHtml(dataset.title || dataset.slug)}</div></div>
-        <div><span class="muted">Source</span><div class="value">${escapeHtml(dataset.source || '-')}</div></div>
-        <div><span class="muted">Ingestion Mode</span><div class="value">${escapeHtml(latestRun?.ingestion_mode || '-')}</div></div>
-        <div><span class="muted">Sample Rows Requested</span><div class="value">${numberFmt(latestRun?.sample_rows_requested)}</div></div>
-        <div><span class="muted">Source Schema</span><div class="value"><code>${escapeHtml(dataset.sample_schema || '-')}</code></div></div>
-        <div><span class="muted">Slug</span><div class="value"><code>${escapeHtml(dataset.slug || '-')}</code></div></div>
+        <div><span class="muted">Schema</span><div class="value"><code>${escapeHtml(dataset.sample_schema || '-')}</code></div></div>
+        <div><span class="muted">Mode</span><div class="value">${escapeHtml(modeLabel)}</div></div>
         <div><span class="muted">License</span><div class="value">${escapeHtml(dataset.license_name || '-')}</div></div>
         <div><span class="muted">Synced</span><div class="value">${fmtDate(dataset.last_synced_at)}</div></div>
       </div>
@@ -180,7 +151,6 @@
           <div class="detail-main-head">
             <h4 id="selected-file-name">${escapeHtml(selectedFile.file_name)}</h4>
             <div class="detail-main-actions">
-              <input id="preview-limit" type="number" min="1" max="200" value="12" />
               <button class="ghost" data-action="refresh-preview">Refresh Data</button>
               <button class="ghost" data-action="copy-table">Copy Table Name</button>
             </div>
@@ -197,44 +167,49 @@
             ${escapeHtml(sampledRowsHint(selectedFile, latestRun))}
           </div>
 
-          <div class="sub-card schema-card">
-            <div class="sub-card-head">
-              <h5>Schema (Columns)</h5>
-              <input id="column-filter" type="text" placeholder="Filter columns..." />
+          <details class="sub-card collapsible" open>
+            <summary class="collapsible-head">
+              <span class="collapsible-title">Schema (Columns)</span>
+              <input id="column-filter" type="text" placeholder="Filter columns..." onclick="event.stopPropagation()" />
+            </summary>
+            <div class="collapsible-body">
+              <div class="table-wrap table-wrap-wide">
+                <table class="schema-table">
+                  <thead>
+                    <tr>
+                      <th>Column</th>
+                      <th>Inferred</th>
+                      <th>SQL</th>
+                      <th>Null %</th>
+                      <th>Distinct %</th>
+                      <th>Sample Values</th>
+                    </tr>
+                  </thead>
+                  <tbody id="columns-body"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="table-wrap table-wrap-wide">
-              <table class="schema-table">
-                <thead>
-                  <tr>
-                    <th>Column</th>
-                    <th>Inferred</th>
-                    <th>SQL</th>
-                    <th>Null %</th>
-                    <th>Distinct %</th>
-                    <th>Sample Values</th>
-                  </tr>
-                </thead>
-                <tbody id="columns-body"></tbody>
-              </table>
-            </div>
-          </div>
+          </details>
 
-          <div class="sub-card">
-            <h5>Data Preview</h5>
-            <div id="file-preview" class="preview-out"><p class="muted">Loading preview...</p></div>
-          </div>
+          <details class="sub-card collapsible" open>
+            <summary class="collapsible-head">
+              <span class="collapsible-title">Data Preview</span>
+              <div class="collapsible-actions" onclick="event.stopPropagation()">
+                <span class="muted">Rows:</span>
+                <select id="preview-limit" class="row-limit-select">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                </select>
+              </div>
+            </summary>
+            <div class="collapsible-body">
+              <div id="file-preview" class="preview-out"><p class="muted">Loading preview...</p></div>
+            </div>
+          </details>
         </section>
-      </div>
-
-      <div class="sub-card">
-        <div class="sub-card-head">
-          <h5>DB Catalog</h5>
-          <div class="detail-main-actions">
-            <input id="db-preview-limit" type="number" min="1" max="200" value="20" />
-          </div>
-        </div>
-        <div class="catalog-grid">${renderDbCatalog()}</div>
-        <div id="db-preview-out" class="preview-out"><p class="muted">Choose any table above to inspect rows.</p></div>
       </div>
     `;
 
@@ -260,45 +235,14 @@
     }
   }
 
-  async function loadDbPreview(schemaName, tableName) {
-    const previewOut = detailContainer.querySelector('#db-preview-out');
-    const limitInput = detailContainer.querySelector('#db-preview-limit');
-    const limit = Number(limitInput?.value || 20);
-
-    if (previewOut) previewOut.innerHTML = '<p class="muted">Loading table preview...</p>';
-
-    try {
-      const payload = await fetchJSON(
-        `/api/db/preview?schema=${encodeURIComponent(schemaName)}&table=${encodeURIComponent(tableName)}&limit=${Math.max(1, Math.min(200, limit))}`
-      );
-
-      if (previewOut) {
-        previewOut.innerHTML = `
-          <div class="table-meta-row">
-            <span><strong>Schema:</strong> <code>${escapeHtml(payload.schema_name)}</code></span>
-            <span><strong>Table:</strong> <code>${escapeHtml(payload.table_name)}</code></span>
-            <span><strong>Rows returned:</strong> ${numberFmt(payload.row_count)}</span>
-          </div>
-          ${renderDataTable(payload.rows || [])}
-        `;
-      }
-    } catch (err) {
-      if (previewOut) previewOut.innerHTML = `<p class="muted">DB preview failed: ${escapeHtml(err.message)}</p>`;
-    }
-  }
-
   async function loadDatasetDetail(datasetId) {
     state.selectedDatasetId = Number(datasetId);
     messageEl.textContent = `Loading dataset #${state.selectedDatasetId}...`;
     messageEl.style.color = '#636a73';
 
-    const [detailPayload, catalogPayload] = await Promise.all([
-      fetchJSON(`/api/datasets/${datasetId}`),
-      fetchJSON('/api/db/catalog').catch(() => ({ schemas: [] })),
-    ]);
+    const detailPayload = await fetchJSON(`/api/datasets/${datasetId}`);
 
     state.datasetDetail = detailPayload;
-    state.dbCatalog = catalogPayload;
     state.selectedFileId = detailPayload.files?.[0]?.id || null;
 
     renderDatasetDetail();
@@ -387,12 +331,11 @@
       }
     }
 
-    if (action === 'preview-db-table') {
-      const schemaName = target.getAttribute('data-schema');
-      const tableName = target.getAttribute('data-table');
-      if (schemaName && tableName) {
-        loadDbPreview(schemaName, tableName);
-      }
+  });
+
+  detailContainer.addEventListener('change', (event) => {
+    if (event.target.id === 'preview-limit') {
+      loadFilePreview();
     }
   });
 

@@ -11,17 +11,28 @@
 
   const { fetchJSON, escapeHtml } = window.K2D;
 
+  function renderKeyStatus(hasKey, keyPreview) {
+    if (hasKey) {
+      keyInput.placeholder = keyPreview;
+      keyStatusEl.textContent = 'Leave blank to keep existing key';
+      keyStatusEl.className = 'field-hint';
+    } else {
+      keyInput.placeholder = 'Paste your Kaggle API key';
+      keyStatusEl.textContent = 'No API key configured';
+      keyStatusEl.className = 'field-hint field-hint-warn';
+    }
+  }
+
   async function loadSettings() {
     try {
       const payload = await fetchJSON('/api/settings/kaggle');
       usernameInput.value = payload.username || '';
       keyInput.value = '';
-      keyStatusEl.textContent = payload.has_key
-        ? `API key configured (${escapeHtml(payload.key_preview)})`
-        : 'API key not configured';
+      renderKeyStatus(payload.has_key, payload.key_preview);
       messageEl.textContent = '';
     } catch (err) {
       keyStatusEl.textContent = 'Failed to load settings';
+      keyStatusEl.className = 'field-hint field-hint-warn';
       messageEl.textContent = `Load failed: ${err.message}`;
       messageEl.style.color = '#c0392b';
     }
@@ -44,9 +55,7 @@
         body: JSON.stringify(payload),
       });
       keyInput.value = '';
-      keyStatusEl.textContent = updated.has_key
-        ? `API key configured (${escapeHtml(updated.key_preview)})`
-        : 'API key not configured';
+      renderKeyStatus(updated.has_key, updated.key_preview);
       messageEl.textContent = 'Kaggle credentials saved to .env.';
       messageEl.style.color = '#22a45d';
     } catch (err) {
