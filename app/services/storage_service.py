@@ -11,9 +11,10 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 ENV_PATH = BASE_DIR / ".env"
 
 
-def get_storage_status() -> dict:
+def get_storage_status(*, include_sensitive: bool = False) -> dict:
     settings = get_settings()
     backend = settings.normalized_backend
+    postgres_password = settings.postgres_password if include_sensitive else ""
     return {
         "configured": settings.storage_configured,
         "initialized": settings.storage_initialized,
@@ -22,7 +23,8 @@ def get_storage_status() -> dict:
         "postgres_port": settings.postgres_port,
         "postgres_db": settings.postgres_db,
         "postgres_user": settings.postgres_user,
-        "postgres_password": settings.postgres_password,
+        "postgres_password": postgres_password,
+        "postgres_password_set": bool(settings.postgres_password),
         "duckdb_path": settings.duckdb_path,
     }
 

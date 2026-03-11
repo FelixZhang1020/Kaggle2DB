@@ -12,6 +12,7 @@ Kaggle2DB 是一个本地优先的 Web 应用，可将 Kaggle 数据集导入 Po
 - 导入模式：
   - `sample`：每个文件导入 N 行
   - `full`：导入全量数据
+- 导入页面支持文件级选择（`Load Files`），可只下载/导入指定文件。
 - 每次导入必须指定目标 schema。
 - 已存在数据集会进行重复检查，并提示是否更新。
 - 数据探索器支持：
@@ -63,6 +64,14 @@ uvicorn app.main:app --host 0.0.0.0 --port 18000
 打开：
 - `http://localhost:18000`
 
+### 3b. 使用 Docker 启动应用（推荐用于演示/分享）
+```bash
+docker compose up -d --build app
+```
+
+打开：
+- `http://localhost:18080`（可通过 `APP_DOCKER_PORT` 修改）
+
 ### 4. 首次运行配置
 访问 `http://localhost:18000/setup-storage`：
 - 选择 `postgres` 并填写 host/port/db/user/password
@@ -92,15 +101,33 @@ KAGGLE_KEY=your_key
 - `GET /api/health`
 - `GET /api/storage/status`
 - `PUT /api/storage/config`
+- `GET /api/kaggle/files?dataset_ref=...`
 - `POST /api/ingestions`
 - `GET /api/runs`
+- `DELETE /api/runs`
+- `POST /api/runs/{run_id}/cancel`
 - `GET /api/datasets`
 - `GET /api/datasets/{dataset_id}`
 - `GET /api/datasets/{dataset_id}/preview?file_id=...`
+- `DELETE /api/schemas/{schema_name}`
 - `GET /api/db/catalog`
 - `GET /api/db/preview?schema=...&table=...&limit=...`
 - `GET /api/settings/kaggle`
 - `PUT /api/settings/kaggle`
+
+## 最新修复审查结果（2026-03-11）
+本次完整代码审查中已修复的问题：
+- 安全性：`GET /api/storage/status` 不再返回 Postgres 明文密码，新增 `postgres_password_set` 供 UI 判断状态。
+- 输入校验：创建导入任务时会提前拒绝非 Kaggle/不支持的数据集引用。
+- SQL 安全：数据预览接口在执行查询前对表名做标识符校验与安全引用。
+- 并发一致性：运行取消状态增加锁保护，避免请求线程与后台线程竞态。
+- 凭证清理：移除 Kaggle 凭证后，会清理受管控的本地凭证文件与相关环境变量。
+
+已执行验证：
+- `python3 -m compileall -q app`（通过）
+- FastAPI 导入与路由冒烟检查（通过）
+- `GET /api/storage/status` 冒烟检查确认密码字段已脱敏（通过）
+- `pytest -q` 当前仓库无测试文件
 
 ## 数据模型概览
 - `meta.datasets`：数据集级元数据

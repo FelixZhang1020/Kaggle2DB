@@ -29,6 +29,7 @@
   }
 
   const { fetchJSON } = window.K2D;
+  let hasStoredPostgresPassword = false;
 
   function syncBackendFields() {
     const backend = backendSelect.value;
@@ -40,7 +41,7 @@
     postgresPort.required = usePostgres;
     postgresDb.required = usePostgres;
     postgresUser.required = usePostgres;
-    postgresPassword.required = usePostgres;
+    postgresPassword.required = usePostgres && !hasStoredPostgresPassword;
     duckdbPath.required = !usePostgres;
   }
 
@@ -54,7 +55,11 @@
       postgresPort.value = status.postgres_port || postgresPort.value;
       postgresDb.value = status.postgres_db || postgresDb.value;
       postgresUser.value = status.postgres_user || postgresUser.value;
-      postgresPassword.value = status.postgres_password || postgresPassword.value;
+      hasStoredPostgresPassword = Boolean(status.postgres_password_set);
+      postgresPassword.value = '';
+      postgresPassword.placeholder = hasStoredPostgresPassword
+        ? 'Saved password (leave blank to keep)'
+        : 'Enter Postgres password';
       duckdbPath.value = status.duckdb_path || duckdbPath.value;
 
       if (status.configured) {
@@ -94,12 +99,21 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      hasStoredPostgresPassword =
+        backend === 'postgres'
+          ? Boolean(payload.postgres_password) || Boolean(updated.postgres_password_set)
+          : hasStoredPostgresPassword;
+      syncBackendFields();
+      if (backend === 'postgres') {
+        postgresPassword.value = '';
+        postgresPassword.placeholder = 'Saved password (leave blank to keep)';
+      }
 
-      messageEl.textContent = `Storage configured: ${updated.backend}. Redirecting...`;
+      messageEl.textContent = `Storage configured: ${updated.backend}.`;
       messageEl.style.color = '#22a45d';
-      setTimeout(() => {
-        window.location.href = '/';
-      }, 800);
+      if (!document.getElementById('kaggle-settings-form')) {
+        setTimeout(() => { window.location.href = '/'; }, 800);
+      }
     } catch (err) {
       messageEl.textContent = `Save failed: ${err.message}`;
       messageEl.style.color = '#c0392b';

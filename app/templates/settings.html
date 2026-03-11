@@ -1,21 +1,10 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="card">
-  <div class="card-title-row">
-    <h2>Storage Backend</h2>
-    <a class="button-link" href="/setup-storage">Open Storage Setup</a>
-  </div>
-  <p class="muted">Switch between Postgres and DuckDB, or update connection/path settings.</p>
-</section>
-
 <section class="card ingest-card">
   <h2>Source Settings</h2>
   <form id="kaggle-settings-form">
-    <div class="card-title-row">
-      <h3>Kaggle API</h3>
-      <span id="kaggle-key-status" class="muted">Loading...</span>
-    </div>
+    <h3>Kaggle API</h3>
 
     <div class="inline-fields">
       <div>
@@ -24,7 +13,8 @@
       </div>
       <div>
         <label for="kaggle_key">Kaggle API Key</label>
-        <input id="kaggle_key" name="kaggle_key" type="password" placeholder="Paste new key to update" />
+        <input id="kaggle_key" name="kaggle_key" type="text" placeholder="Paste new key to update" />
+        <span id="kaggle-key-status" class="field-hint"></span>
       </div>
     </div>
 
@@ -33,6 +23,57 @@
   </form>
 </section>
 
+<section class="card ingest-card">
+  <h2>Storage Backend</h2>
+  <p class="muted">Select and configure the database backend for dataset storage.</p>
+
+  <form id="storage-setup-form">
+    <div class="inline-fields">
+      <div>
+        <label for="storage_backend">Database Backend</label>
+        <select id="storage_backend" name="storage_backend" required>
+          <option value="postgres">Postgres (recommended for larger workloads)</option>
+          <option value="duckdb">DuckDB (local file database)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="postgres-fields" class="inline-fields">
+      <div>
+        <label for="postgres_host">Postgres Host</label>
+        <input id="postgres_host" name="postgres_host" type="text" value="localhost" />
+      </div>
+      <div>
+        <label for="postgres_port">Postgres Port</label>
+        <input id="postgres_port" name="postgres_port" type="number" value="55432" min="1" max="65535" />
+      </div>
+      <div>
+        <label for="postgres_db">Database Name</label>
+        <input id="postgres_db" name="postgres_db" type="text" value="kaggle2db" />
+      </div>
+      <div>
+        <label for="postgres_user">Database User</label>
+        <input id="postgres_user" name="postgres_user" type="text" value="kaggle2db" />
+      </div>
+      <div>
+        <label for="postgres_password">Database Password</label>
+        <input id="postgres_password" name="postgres_password" type="password" placeholder="Enter Postgres password" />
+      </div>
+    </div>
+
+    <div id="duckdb-fields" class="inline-fields" style="display:none;">
+      <div>
+        <label for="duckdb_path">DuckDB File Path</label>
+        <input id="duckdb_path" name="duckdb_path" type="text" value="./data/local/kaggle2db.duckdb" />
+      </div>
+    </div>
+
+    <button type="submit">Save Storage Configuration</button>
+    <p id="storage-setup-message" class="message"></p>
+  </form>
+</section>
+
 <script src="/static/js/common.js"></script>
 <script src="/static/js/settings-page.js"></script>
+<script src="/static/js/setup-storage-page.js"></script>
 {% endblock %}
