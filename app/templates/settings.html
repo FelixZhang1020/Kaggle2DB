@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <div class="card-title-row">
+    <h2>Storage Backend</h2>
+    <a class="button-link" href="/setup-storage">Open Storage Setup</a>
+  </div>
+  <p class="muted">Switch between Postgres and DuckDB, or update connection/path settings.</p>
+</section>
+
+<section class="card ingest-card">
+  <h2>Source Settings</h2>
+  <form id="kaggle-settings-form">
+    <div class="card-title-row">
+      <h3>Kaggle API</h3>
+      <span id="kaggle-key-status" class="muted">Loading...</span>
+    </div>
+
+    <div class="inline-fields">
+      <div>
+        <label for="kaggle_username">Kaggle Username</label>
+        <input id="kaggle_username" name="kaggle_username" type="text" placeholder="your_kaggle_username" />
+      </div>
+      <div>
+        <label for="kaggle_key">Kaggle API Key</label>
+        <input id="kaggle_key" name="kaggle_key" type="password" placeholder="Paste new key to update" />
+      </div>
+    </div>
+
+    <button type="submit">Save Kaggle Credentials</button>
+    <p id="kaggle-settings-message" class="message"></p>
+  </form>
+</section>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/settings-page.js"></script>
+{% endblock %}

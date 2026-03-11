@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <div class="card-title-row">
+    <h2>Datasets</h2>
+    <button class="ghost" data-action="refresh-datasets">Refresh</button>
+  </div>
+  <p class="muted">Click any row to open dataset tables in Explorer.</p>
+  <div class="table-wrap">
+    <table id="datasets-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Source</th>
+          <th>Schema</th>
+          <th>Slug</th>
+          <th>Title</th>
+          <th>Synced</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/datasets-page.js"></script>
+{% endblock %}

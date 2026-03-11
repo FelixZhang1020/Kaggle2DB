@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ app_name }} · {{ page_title }}</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="page-bg"></div>
+    <main class="container{% if active_page == 'explorer' %} container-wide{% endif %}">
+      <header class="hero hero-compact">
+        <div>
+          <a class="brand-link" href="/"><h1>{{ app_name }}</h1></a>
+          <p>{{ page_subtitle }}</p>
+        </div>
+        <div class="top-actions">
+          {% if storage_configured %}
+          <a class="settings-link {% if active_page == 'settings' %}active{% endif %}" href="/settings">System Settings</a>
+          {% else %}
+          <a class="settings-link {% if active_page == 'setup_storage' %}active{% endif %}" href="/setup-storage">Storage Setup</a>
+          {% endif %}
+        </div>
+      </header>
+
+      {% if storage_configured %}
+      <nav class="process-nav" aria-label="Process">
+        <a class="process-link {% if active_page == 'process' %}active{% endif %}" href="/">Process</a>
+        <a class="process-link {% if active_page == 'ingestions' %}active{% endif %}" href="/ingestions">1. Ingest</a>
+        <a class="process-link {% if active_page == 'datasets' %}active{% endif %}" href="/datasets">2. Datasets</a>
+        <a class="process-link {% if active_page == 'explorer' %}active{% endif %}" href="/explorer">3. Explorer</a>
+      </nav>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

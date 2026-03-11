@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card explorer-head-card">
+  <div class="card-title-row">
+    <h2>Dataset Explorer</h2>
+    <button class="ghost" id="refresh-dataset-list">Refresh List</button>
+  </div>
+  <div class="inline-fields">
+    <div>
+      <label for="dataset-select">Select Dataset</label>
+      <select id="dataset-select"></select>
+    </div>
+  </div>
+  <p id="explorer-message" class="message"></p>
+  <p class="muted">Tip: in full ingestion mode, sampled rows will match total rows by design.</p>
+</section>
+
+<section class="card detail-card">
+  <div id="dataset-detail" class="dataset-detail empty">Choose a dataset to inspect DB schema, tables, columns, and sample data.</div>
+</section>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/explorer-page.js"></script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card nav-card">
+  <h2>System Process</h2>
+  <p>Follow this sequence for ingestion and validation.</p>
+
+  <div class="process-grid">
+    <article class="process-step">
+      <h3>Step 1 · Ingest</h3>
+      <p>Submit a Kaggle URL/slug and track ingestion runs.</p>
+      <a class="button-link" href="/ingestions">Open Ingestions</a>
+    </article>
+
+    <article class="process-step">
+      <h3>Step 2 · Dataset Catalog</h3>
+      <p>Verify source, schema, slug, and sync timestamp.</p>
+      <a class="button-link" href="/datasets">Open Datasets</a>
+    </article>
+
+    <article class="process-step">
+      <h3>Step 3 · Explorer</h3>
+      <p>Check schema, tables, columns, and sampled rows in database.</p>
+      <a class="button-link" href="/explorer">Open Explorer</a>
+    </article>
+  </div>
+</section>
+{% endblock %}

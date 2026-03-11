@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kaggle2db-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kaggle2db}
+      POSTGRES_USER: ${POSTGRES_USER:-kaggle2db}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kaggle2db}
+    ports:
+      - "${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./sql/init_meta_schema.sql:/docker-entrypoint-initdb.d/01-init_meta_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kaggle2db} -d ${POSTGRES_DB:-kaggle2db}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pgadmin:
+    image: dpage/pgadmin4:9.8
+    container_name: kaggle2db-pgadmin
+    restart: unless-stopped
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@local.test
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "${PGADMIN_PORT:-55050}:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pg_data:

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card ingest-card ingest-card-refined">
+  <div class="ingest-head">
+    <h2>New Ingestion</h2>
+    <p class="muted">Create an ingestion run by URL/slug, schema, and mode.</p>
+  </div>
+
+  <form id="ingestion-form">
+    <div class="ingest-field ingest-field-full">
+      <label for="dataset_ref">Kaggle URL or Slug</label>
+      <input
+        id="dataset_ref"
+        name="dataset_ref"
+        type="text"
+        placeholder="https://www.kaggle.com/datasets/owner/dataset or owner/dataset"
+        required
+      />
+    </div>
+
+    <div class="ingest-grid">
+      <div class="ingest-field">
+        <label for="ingestion_mode">Ingestion Mode</label>
+        <select id="ingestion_mode" name="ingestion_mode" required>
+          <option value="sample" selected>Sample</option>
+          <option value="full">Full</option>
+        </select>
+      </div>
+      <div class="ingest-field">
+        <label for="target_schema">Target Schema (required)</label>
+        <input
+          id="target_schema"
+          name="target_schema"
+          type="text"
+          placeholder="auto from dataset name, e.g. brazilian_ecommerce"
+          pattern="[a-z_][a-z0-9_]*"
+          maxlength="63"
+          required
+        />
+      </div>
+    </div>
+
+    <div id="sample-options" class="ingest-grid ingest-sample-panel">
+      <div class="ingest-field">
+        <label for="sample_rows">Sample Rows Per File (required for Sample mode)</label>
+        <input id="sample_rows" name="sample_rows" type="number" value="1000" min="10" max="100000" required />
+      </div>
+      <div class="ingest-field">
+        <label for="sample_seed">Sample Seed</label>
+        <input id="sample_seed" name="sample_seed" type="number" value="42" />
+      </div>
+    </div>
+
+    <div class="ingest-actions">
+      <button class="ingest-submit" type="submit">Start Ingestion</button>
+      <p id="ingestion-message" class="message"></p>
+    </div>
+
+    <p class="muted ingest-help">
+      Schema is required and must be lowercase snake_case. It auto-fills from the Kaggle dataset name.
+    </p>
+  </form>
+</section>
+
+<section class="card runs-card">
+  <div class="card-title-row">
+    <div>
+      <h2>Ingestion Runs</h2>
+      <p class="muted">Track run status and progress in real time.</p>
+    </div>
+    <button class="ghost" data-action="refresh-runs">Refresh</button>
+  </div>
+  <div class="table-wrap">
+    <table id="runs-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Source</th>
+          <th>Mode</th>
+          <th>Schema</th>
+          <th>Dataset</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Created</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/ingestions-page.js"></script>
+{% endblock %}
